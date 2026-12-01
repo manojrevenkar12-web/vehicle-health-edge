@@ -15,6 +15,11 @@ On 5 dev fleets (750 simulated vehicles, 177 failures), the on-device monitor ca
 **The held-out fleets broke it.** In a warmer region, on firmware v2, with one failure mode training never had (run once, locked), it still caught 67% and named the subsystem 91% of the time, but raised **8.72** false alerts per 1,000 vehicle-days, 17× its budget: the new firmware logs lines the shipped vocabulary never saw, and the false alerts' refractory period then hid real faults. Without the log model (A1) it stayed near budget (0.84) and caught 72%; the fleet-baseline autoencoder, normalised on winter data, raised 14.98. A fleet vocabulary refresh (R), added afterwards and run once on fresh fleets, caught 76% against 70% without it; its false alerts (7.45) now come almost entirely from the first week, before the fleet has reported enough to mute the new lines (`vhe falsealerts`).
 <!-- headline:end -->
 
+![Dashboard: one held-out vehicle, trip by trip. False alerts in the first week and on day 37 block the alert the OTA regression deserved.](docs/screens/heldout.png)
+
+The dashboard (`ui/`) shows one vehicle per failure mode trip by trip, every design on the same fleets, catches by
+failure mode, and the on-device budget. Screens for [dev](docs/screens/dev.png) and the [fresh held-out fleets](docs/screens/heldout2.png).
+
 ## What runs where
 
 ```

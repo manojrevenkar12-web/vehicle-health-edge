@@ -221,7 +221,17 @@ def headline() -> str:
     return s
 
 
+def sync_ui() -> None:
+    ui = ROOT / "ui" / "public" / "data"
+    if ui.parent.exists():
+        ui.mkdir(exist_ok=True)
+        for f in REPORTS.glob("*.json"):
+            if f.name != "edge_bench.json":
+                shutil.copy(f, ui / f.name)
+
+
 def render_readme() -> None:
+    sync_ui()
     p = ROOT / "README.md"
     text = p.read_text()
     text = re.sub(r"<!-- headline:start -->.*<!-- headline:end -->", lambda m: "<!-- headline:start -->\n" + headline() + "\n<!-- headline:end -->",
