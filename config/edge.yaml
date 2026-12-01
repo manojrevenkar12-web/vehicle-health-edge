@@ -1,0 +1,59 @@
+# Device settings. Read by vhe.core and vhe.lab. Change a setting here, never per design.
+dbc: vehicle.dbc
+
+budgets:                         # one Cortex-A53-class core on a vehicle HPC, shared with other workloads
+  model_flash_kb: 64             # both models together, as shipped
+  arena_kb: 16                   # activation memory, allocated once at load
+  macs_per_trip: 2000000         # signal model + log model for a 30-minute trip
+
+features:
+  warm_c: 80
+
+logs:
+  drain: {similarity: 0.85, max_clusters: 512}
+
+models:
+  seed: 7
+  ae: {hidden: [24, 8], epochs: 60, lr: 0.003, batch: 256, weight_decay: 0.0001}
+  student: {hidden: [12, 6], epochs: 60, lr: 0.003}
+  gru: {embed: 12, hidden: 32, epochs: 3, lr: 0.006, batch: 64, max_len: 192}
+  calibration_vectors: 2000      # activation ranges for int8 come from this many training trips
+
+detect:
+  baseline: {warmup_trips: 20, halflife_trips: 200, floor: 0.25}
+  persistence: {k: 3, n: 5}
+  refractory_days: 30
+  false_alerts_per_1000_vehicle_days: 0.5   # budget every design is calibrated to on training vehicles with no workshop record
+  log_nll_floor: 4.0             # nats; lines the log model found less surprising than this add nothing
+  min_lead_days: 2               # an alert counts as a catch only if it leaves this much time to book a workshop slot
+
+vocab_refresh:                   # cloud side; see vhe.core.vocab
+  prevalence: 0.3                # share of the vehicles active in the window that report a novel log shape
+  window_days: 7
+  min_vehicles: 20
+
+rootcause:
+  unknown_below: 0.4             # top-class probability below this reports "unknown"
+  l2: 0.02
+  window_trips: 5
+
+uplink:
+  budget_mb_per_30d: 3.0         # raw-data snippets per vehicle; summaries are separate
+  summary_bytes_per_trip: 96
+  raw_bytes_per_s: 600           # compressed raw CAN at bus rate (about 6 messages x 20 Hz x 13 B, zlib about 0.4)
+  freeze_frame_bytes: 4096
+  bucket_months: 2.0             # token bucket depth, in months of budget
+  alert_boost: 3.0               # an alerting vehicle may spend this much faster for 14 days
+  min_priority: 0.7              # trip score, as a share of the design's alert threshold, below which nothing is uploaded
+  novelty_bonus: 0.4             # shares of the alert threshold: a log line this vehicle never uploaded
+  repeat_penalty: 0.5            # the same subsystem was uploaded within repeat_days
+  repeat_days: 7
+
+dtc:                             # the OEM's on-board threshold monitors (status quo)
+  coolant_over_c: 112
+  coolant_over_samples: 3
+  crank_low_v: 8.0
+  tpms_low_share: 0.8
+  free_mem_low_mb: 80
+  rx_ratio_low: 0.7
+  pump_current_high_a: 4.5

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vehicle-health-edge"
+version = "0.1.0"
+description = "In-vehicle health monitoring under megabyte budgets: CAN via DBC, log templates, int8 anomaly models, cross-modal root cause and on-device upload decisions."
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "pyyaml>=6", "scikit-learn>=1.4", "torch>=2.2", "onnx>=1.16", "onnxruntime>=1.18"]
+
+[project.scripts]
+vhe = "vhe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 180
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

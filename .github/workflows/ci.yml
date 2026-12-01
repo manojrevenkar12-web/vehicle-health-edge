@@ -1,0 +1,42 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e . pytest ruff
+      - run: ruff check src tests
+      - name: build the C++ runtime so the parity test runs too
+        run: cmake -S cpp -B cpp/build && cmake --build cpp/build -j 2
+      - run: pytest -q
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: release build and tests
+        run: cmake -S cpp -B cpp/build && cmake --build cpp/build -j 2 && cd cpp/build && ctest --output-on-failure
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: cmake -S cpp -B cpp/build-san -DVHE_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug && cmake --build cpp/build-san -j 2 && cd cpp/build-san && ctest --output-on-failure
+  aarch64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user
+      - name: cross-compile for Cortex-A53 and run the parity tests under QEMU
+        run: |
+          cmake -S cpp -B cpp/build-arm -DCMAKE_TOOLCHAIN_FILE=toolchains/aarch64-linux-gnu.cmake
+          cmake --build cpp/build-arm -j 2
+          file cpp/build-arm/test_runtime | grep -q aarch64
+          cd cpp/build-arm && ctest --output-on-failure
+  heldout-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyyaml numpy && pip install -e . --no-deps
+      - run: vhe lock check

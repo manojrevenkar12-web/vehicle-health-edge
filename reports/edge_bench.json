@@ -1,0 +1,34 @@
+{
+ "simd": "scalar",
+ "models": {
+  "ae": {
+   "us": 0.697,
+   "macs": 2016,
+   "arena_bytes": 578,
+   "blob_bytes": 3244
+  },
+  "student": {
+   "us": 0.469,
+   "macs": 960,
+   "arena_bytes": 578,
+   "blob_bytes": 1980
+  },
+  "gru": {
+   "us_per_line": 3.279,
+   "macs_per_line": 5472,
+   "arena_bytes": 1100,
+   "blob_bytes": 7972
+  }
+ },
+ "host": {
+  "ae": "bit-exact",
+  "gru": "max |\u0394| 2.9e-06 nats"
+ },
+ "aarch64": {
+  "ae": "bit-exact",
+  "gru": "max |\u0394| 2.9e-06 nats",
+  "simd": "neon"
+ },
+ "measured": "2026-12-01",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+}

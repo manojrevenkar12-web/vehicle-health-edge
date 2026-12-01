@@ -1,0 +1,68 @@
+{
+ "ae_int8.vhm": "6c098f2762f2972ac75f15dc6c77f8008b73b646a250aa62a0a9ed6c3e7b7670",
+ "ae_student_int8.vhm": "0287cf1a89662653e9c9e33f46affabddac1ec1baf536c69956ebe287cf5ba59",
+ "log_gru_int8.vhm": "7d6e9be35eb3bb353408ef17116ce14cb92e492f6fdf544874a03ba24508a914",
+ "ae_int8.onnx": "f9ca33201635e5c1afcc2fad342eb8738300df8a76d7ae65aa9d4b0049a34ae7",
+ "templates.json": "756e130e9a51e11a70a50cb8084e70b7ada4be6fe1ffc22738b5f7c222b9fc9d",
+ "sizes": {
+  "ae_int8.vhm": 3244,
+  "ae_student_int8.vhm": 1980,
+  "log_gru_int8.vhm": 7972
+ },
+ "ae_macs": 2016,
+ "student_macs": 960,
+ "gru_macs_per_line": 5472,
+ "arena_bytes": {
+  "ae": 578,
+  "student": 578,
+  "gru": 1100
+ },
+ "vocab": 39,
+ "calibration": {
+  "muted_in_training": [],
+  "IF": {
+   "theta": 1.946,
+   "rca_cases": 381
+  },
+  "AE": {
+   "theta": 2.106,
+   "rca_cases": 699
+  },
+  "EDGE": {
+   "theta": 3.479,
+   "rca_cases": 708
+  },
+  "R": {
+   "theta": 3.479,
+   "rca_cases": 708
+  },
+  "A1": {
+   "theta": 3.163,
+   "rca_cases": 672
+  },
+  "A2": {
+   "theta": 2.398,
+   "rca_cases": 715
+  },
+  "A3": {
+   "theta": 3.564,
+   "rca_cases": 707
+  },
+  "A4": {
+   "theta": 3.479,
+   "rca_cases": 708
+  },
+  "A5": {
+   "theta": 3.479,
+   "rca_cases": 708
+  },
+  "A6": {
+   "theta": 3.479,
+   "rca_cases": 708
+  },
+  "A7": {
+   "theta": 3.404,
+   "rca_cases": 709
+  }
+ }
+}

@@ -1,0 +1,44 @@
+VERSION "vhe-1"
+
+NS_ :
+	BA_DEF_
+	BA_
+
+BS_:
+
+BU_: ECM BMS TPMS HPC GW
+
+BO_ 416 DRIVE: 8 ECM
+ SG_ VehicleSpeed : 0|16@1+ (0.01,0) [0|655.35] "km/h" GW
+ SG_ EngineLoad : 16|8@1+ (0.5,0) [0|127.5] "%" GW
+
+BO_ 928 ENG_THERMAL: 8 ECM
+ SG_ CoolantTemp : 0|10@1+ (0.25,-40) [-40|215.75] "degC" GW
+ SG_ PumpCurrent : 10|10@1+ (0.01,0) [0|10.23] "A" GW
+ SG_ FanDuty : 20|7@1+ (1,0) [0|100] "%" GW
+ SG_ AmbientTemp : 32|8@1- (0.5,0) [-64|63.5] "degC" GW
+
+BO_ 688 POWER: 8 BMS
+ SG_ BattVoltage : 0|16@1+ (0.001,0) [0|65.535] "V" GW
+ SG_ BattCurrent : 16|16@1- (0.01,0) [-327.68|327.67] "A" GW
+ SG_ CrankMinV : 32|12@1+ (0.005,0) [0|20.475] "V" GW
+
+BO_ 1216 TPMS: 8 TPMS
+ SG_ PressureFL : 7|10@0+ (0.5,0) [0|511.5] "kPa" GW
+ SG_ PressureFR : 13|10@0+ (0.5,0) [0|511.5] "kPa" GW
+ SG_ PressureRL : 19|10@0+ (0.5,0) [0|511.5] "kPa" GW
+ SG_ PressureRR : 25|10@0+ (0.5,0) [0|511.5] "kPa" GW
+ SG_ TireTemp : 47|8@0- (1,0) [-128|127] "degC" GW
+
+BO_ 1520 HPC_HEALTH: 8 HPC
+ SG_ CpuLoad : 0|8@1+ (0.5,0) [0|127.5] "%" GW
+ SG_ FreeMemMB : 8|16@1+ (1,0) [0|65535] "MB" GW
+
+CM_ "The simulator publishes every message at 0.1 Hz. Real buses run at 10-100 Hz; the device downsamples on receipt, so the decode path is the same.";
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_ "GenMsgCycleTime" BO_ 416 10000;
+BA_ "GenMsgCycleTime" BO_ 928 10000;
+BA_ "GenMsgCycleTime" BO_ 688 10000;
+BA_ "GenMsgCycleTime" BO_ 1216 10000;
+BA_ "GenMsgCycleTime" BO_ 1520 10000;

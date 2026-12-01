@@ -1,0 +1,48 @@
+# The simulated fleet's hidden truth. Read only by vhe.world and vhe.lab, never by vhe.core.
+sample_period_s: 10
+horizon_days: 150
+
+trips:
+  per_day: [0.8, 2.6]          # per-vehicle Poisson rate, drawn uniformly
+  minutes_median: 22
+  minutes_sigma: 0.6
+  minutes_min: 5
+  minutes_max: 110
+  highway_share: 0.3           # of trips over 25 minutes
+
+vehicles:
+  variant_b_share: 0.4         # smaller radiator, less memory, higher placard
+  tow_share: 0.15              # vehicles that sometimes tow
+  tow_trip_share: 0.05
+  garage_share: 0.3            # park in a garage with Wi-Fi scan storms
+  placard_kpa: {A: 230, B: 250}
+  free_mem_mb: {A: 1600, B: 1350}
+  refill_per_day: [0.015, 0.06]
+
+regions:
+  temperate: {mean_c: 9.0, season_amp_c: 10.0, diurnal_c: 4.0}
+  warm: {mean_c: 19.0, season_amp_c: 8.0, diurnal_c: 6.0}
+weather_sd_c: 3.5              # shared day-to-day weather anomaly (AR(1)), same for every vehicle in a fleet
+
+firmware:
+  v1: {extra_templates: false}
+  v2: {extra_templates: true}  # three benign templates the training fleet never logged
+
+faults:
+  share: 0.30                  # inflated so each fleet has enough failures; false alerts are per healthy vehicle-day
+  onset_days: [8, 135]
+  kinds:
+    coolant_pump:   {weight: 1.0, days: [20, 50], power: 2.0}
+    coolant_sensor: {weight: 1.0, days: [15, 40], power: 1.5}
+    battery_12v:    {weight: 1.0, days: [20, 60], power: 2.0}
+    tire_leak:      {weight: 1.0, days: [10, 30], power: 1.5}
+    memory_leak:    {weight: 1.0, days: [10, 30], power: 1.5}
+    can_harness:    {weight: 1.0, days: [15, 40], power: 2.0}
+    ota_regression: {weight: 1.0, days: [10, 25], power: 1.2}
+
+splits:
+  train:   {seeds: [101], vehicles: 240, region: temperate, start_doy: 1, firmware: v1, fw_update_day: 70, kinds: [coolant_pump, coolant_sensor, battery_12v, tire_leak, memory_leak, can_harness]}
+  dev:     {seeds: [1, 2, 3, 4, 5], vehicles: 150, region: temperate, start_doy: 1, firmware: v1, fw_update_day: 70, kinds: [coolant_pump, coolant_sensor, battery_12v, tire_leak, memory_leak, can_harness]}
+  heldout: {seeds: [21, 22, 23, 24, 25], vehicles: 150, region: warm, start_doy: 120, firmware: v2, fw_update_day: 40, kinds: [coolant_pump, coolant_sensor, battery_12v, tire_leak, memory_leak, can_harness, ota_regression]}
+  # fresh fleets from the held-out distribution, for the fix made after the held-out run (weaker evidence: the fix was chosen after seeing it)
+  heldout2: {seeds: [31, 32, 33, 34, 35], vehicles: 150, region: warm, start_doy: 120, firmware: v2, fw_update_day: 40, kinds: [coolant_pump, coolant_sensor, battery_12v, tire_leak, memory_leak, can_harness, ota_regression]}
